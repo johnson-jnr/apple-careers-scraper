@@ -25,6 +25,11 @@ ROBOTSTXT_OBEY = True
 CONCURRENT_REQUESTS_PER_DOMAIN = 1
 DOWNLOAD_DELAY = 1
 
+DOWNLOAD_HANDLERS = {
+    "https": "scrapy_playwright.handler.ScrapyPlaywrightDownloadHandler",
+    # "http": "scrapy_playwright.handler.ScrapyPlaywrightDownloadHandler",
+}
+
 # Disable cookies (enabled by default)
 # COOKIES_ENABLED = False
 

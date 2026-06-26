@@ -1,9 +1,10 @@
 from datetime import datetime
 import scrapy
 from scrapy.utils.response import open_in_browser
+from scrapy_playwright.page import PageMethod
 
 
-class QuotesSpider(scrapy.Spider):
+class JobsSpider(scrapy.Spider):
     name = "jobs_apple"
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     custom_settings = {
@@ -16,11 +17,17 @@ class QuotesSpider(scrapy.Spider):
             yield scrapy.Request(url=url, callback=self.parse)
 
     def parse(self, response):
-        for job in response.css("li[data-core-accordion-item]"):
+        for job in response.css("#search-job-list li[data-core-accordion-item]"):
             url = job.css("h3 a.link-inline::attr(href)").get()
             yield response.follow(
                 url,
                 callback=self.parse_job,
+                meta={
+                    "playwright": True,
+                    "playwright_page_methods": [
+                        PageMethod("wait_for_selector", "#jobdetails-wrapper"),
+                    ],
+                },
                 cb_kwargs={
                     "title": job.css("h3 a.link-inline::text").get("").strip(),
                     "department": job.css("span.team-name::text").get("").strip(),
