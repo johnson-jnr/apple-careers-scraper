@@ -1,51 +1,78 @@
 from datetime import datetime
 import scrapy
-from scrapy.utils.response import open_in_browser
 from scrapy_playwright.page import PageMethod
 
 
 class JobsSpider(scrapy.Spider):
     name = "jobs_apple"
-    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    now = datetime.now()
+    timestamp = now.strftime("%Y%m%d_%H%M%S")
+    today = f"{now.strftime('%b')} {now.day}, {now.year}"  # e.g. "Jun 26, 2026"
+
     custom_settings = {
-        "FEEDS": {f"output/json/jobs_{timestamp}.json": {"format": "json"}}
+        "FEEDS": {f"output/json/jobs_{timestamp}.json": {"format": "json"}},
+        "COOKIES_ENABLED": False,
+        "PLAYWRIGHT_DEFAULT_NAVIGATION_TIMEOUT": 60000,  # 60 seconds
     }
 
     async def start(self):
-        urls = ["https://jobs.apple.com/en-ng/search?page=1"]
-        for url in urls:
-            yield scrapy.Request(url=url, callback=self.parse)
+        self.page = 1
+        yield self._search_request()
 
     def parse(self, response):
-        for job in response.css("#search-job-list li[data-core-accordion-item]"):
-            url = job.css("h3 a.link-inline::attr(href)").get()
-            yield response.follow(
-                url,
-                callback=self.parse_job,
-                meta={
-                    "playwright": True,
-                    "playwright_page_methods": [
-                        PageMethod("wait_for_selector", "#jobdetails-wrapper"),
-                    ],
-                },
-                cb_kwargs={
-                    "title": job.css("h3 a.link-inline::text").get("").strip(),
-                    "department": job.css("span.team-name::text").get("").strip(),
-                    "location": job.css(
-                        "span.table--advanced-search__location-sub::text"
-                    )
-                    .get("")
-                    .strip(),
-                },
-            )
-            return  # remove to parse all
+        jobs = response.css("#search-job-list li[data-core-accordion-item]")
 
-    def parse_job(self, response, title, department, location):
+        for job in jobs:
+            date = job.css("span.job-posted-date::text").get("").strip()
+            if date != self.today:
+                break
+            url = job.css("h3 a.link-inline::attr(href)").get()
+            if url:
+                yield response.follow(
+                    url,
+                    callback=self.parse_job,
+                    meta={
+                        "playwright": True,
+                        "playwright_page_methods": [
+                            PageMethod("wait_for_selector", "#jobdetails-wrapper"),
+                        ],
+                    },
+                    cb_kwargs={
+                        "title": job.css("h3 a.link-inline::text").get("").strip(),
+                        "department": job.css("span.team-name::text").get("").strip(),
+                        "location": job.css(
+                            "div.job-title-location span:not(.a11y)::text"
+                        )
+                        .get("")
+                        .strip(),
+                        "date": date,
+                        "url": response.urljoin(url),
+                    },
+                )
+        else:
+            self.page += 1
+            yield self._search_request()
+
+    def _search_request(self):
+        return scrapy.Request(
+            url=f"https://jobs.apple.com/en-us/search?page={self.page}",
+            callback=self.parse,
+            meta={
+                "playwright": True,
+                "playwright_page_methods": [
+                    PageMethod("wait_for_selector", "#search-job-list"),
+                ],
+            },
+        )
+
+    def parse_job(self, response, title, department, location, date, url):
         raw = response.css("#jobdetails-jobdescription span::text").get("").strip()
         first_sentence = raw.split("\n")[0].strip()
         yield {
             "title": title,
             "department": department,
             "location": location,
+            "date": date,
+            "url": url,
             "description": first_sentence,
         }
