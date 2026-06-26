@@ -9,7 +9,9 @@ wheels/
 # Virtual environments
 .venv
 
+# Mac
 .DS_Store
-.vscode
 
+output
+.vscode
 *.md
