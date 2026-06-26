@@ -1,6 +1,7 @@
 from datetime import datetime
 import scrapy
 from scrapy_playwright.page import PageMethod
+from apple_careers.items import JobItem
 
 
 class JobsSpider(scrapy.Spider):
@@ -68,11 +69,11 @@ class JobsSpider(scrapy.Spider):
     def parse_job(self, response, title, department, location, date, url):
         raw = response.css("#jobdetails-jobdescription span::text").get("").strip()
         first_sentence = raw.split("\n")[0].strip()
-        yield {
-            "title": title,
-            "department": department,
-            "location": location,
-            "date": date,
-            "url": url,
-            "description": first_sentence,
-        }
+        yield JobItem(
+            title=title,
+            department=department,
+            location=location,
+            date=date,
+            url=url,
+            description=first_sentence,
+        )

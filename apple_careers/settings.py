@@ -62,9 +62,11 @@ DOWNLOAD_HANDLERS = {
 
 # Configure item pipelines
 # See https://docs.scrapy.org/en/latest/topics/item-pipeline.html
-# ITEM_PIPELINES = {
-#    "apple_careers.pipelines.AppleCareersPipeline": 300,
-# }
+ITEM_PIPELINES = {
+    "apple_careers.pipelines.PostgresPipeline": 300,
+}
+
+POSTGRES_URL = "postgresql://localhost/apple_careers"
 
 # Enable and configure the AutoThrottle extension (disabled by default)
 # See https://docs.scrapy.org/en/latest/topics/autothrottle.html

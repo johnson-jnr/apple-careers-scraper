@@ -6,7 +6,10 @@
 import scrapy
 
 
-class AppleCareersItem(scrapy.Item):
-    # define the fields for your item here like:
-    # name = scrapy.Field()
-    pass
+class JobItem(scrapy.Item):
+    title = scrapy.Field()
+    department = scrapy.Field()
+    location = scrapy.Field()
+    date = scrapy.Field()
+    url = scrapy.Field()
+    description = scrapy.Field()
