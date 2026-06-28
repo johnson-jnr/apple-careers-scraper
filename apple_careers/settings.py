@@ -7,6 +7,11 @@
 #     https://docs.scrapy.org/en/latest/topics/downloader-middleware.html
 #     https://docs.scrapy.org/en/latest/topics/spider-middleware.html
 
+from environs import Env
+
+env = Env()
+env.read_env()
+
 BOT_NAME = "apple_careers"
 
 SPIDER_MODULES = ["apple_careers.spiders"]
@@ -21,14 +26,21 @@ ADDONS = {}
 ROBOTSTXT_OBEY = True
 
 # Concurrency and throttling settings
-CONCURRENT_REQUESTS = 32
-CONCURRENT_REQUESTS_PER_DOMAIN = 16
-DOWNLOAD_DELAY = 1
+CONCURRENT_REQUESTS = 16
+CONCURRENT_REQUESTS_PER_DOMAIN = 8
+DOWNLOAD_DELAY = 0.5
 
 DOWNLOAD_HANDLERS = {
     "https": "scrapy_playwright.handler.ScrapyPlaywrightDownloadHandler",
     # "http": "scrapy_playwright.handler.ScrapyPlaywrightDownloadHandler",
 }
+
+# Block resources we don't need
+def _should_abort_request(request) -> bool:
+    return request.resource_type in {"image", "font", "stylesheet", "media"}
+
+
+PLAYWRIGHT_ABORT_REQUEST = _should_abort_request
 
 # Disable cookies (enabled by default)
 # COOKIES_ENABLED = False
@@ -66,7 +78,10 @@ ITEM_PIPELINES = {
     "apple_careers.pipelines.PostgresPipeline": 300,
 }
 
-POSTGRES_URL = "postgresql://localhost/apple_careers"
+POSTGRES_URL = env("POSTGRES_URL")
+TELEGRAM_BOT_TOKEN = env("TELEGRAM_BOT_TOKEN")
+TELEGRAM_ADMIN_CHAT_ID = env.int("TELEGRAM_ADMIN_CHAT_ID")
+OPENAI_API_KEY = env("OPENAI_API_KEY", default="")
 
 # Enable and configure the AutoThrottle extension (disabled by default)
 # See https://docs.scrapy.org/en/latest/topics/autothrottle.html

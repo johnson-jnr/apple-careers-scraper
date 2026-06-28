@@ -1,22 +1,25 @@
+import logging
 from datetime import datetime
 import scrapy
 from scrapy_playwright.page import PageMethod
 from apple_careers.items import JobItem
 
+logger = logging.getLogger(__name__)
+
 
 class JobsSpider(scrapy.Spider):
     name = "jobs_apple"
-    now = datetime.now()
-    timestamp = now.strftime("%Y%m%d_%H%M%S")
-    today = f"{now.strftime('%b')} {now.day}, {now.year}"  # e.g. "Jun 26, 2026"
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
 
     custom_settings = {
-        "FEEDS": {f"output/json/jobs_{timestamp}.json": {"format": "json"}},
+        # "FEEDS": {f"output/json/jobs_{timestamp}.json": {"format": "json"}},
         "COOKIES_ENABLED": False,
         "PLAYWRIGHT_DEFAULT_NAVIGATION_TIMEOUT": 60000,  # 60 seconds
     }
 
     async def start(self):
+        now = datetime.now()
+        self.today = f"{now.strftime('%b')} {now.day}, {now.year}"
         self.page = 1
         yield self._search_request()
 
@@ -32,6 +35,7 @@ class JobsSpider(scrapy.Spider):
                 yield response.follow(
                     url,
                     callback=self.parse_job,
+                    errback=self.errback_job,
                     meta={
                         "playwright": True,
                         "playwright_page_methods": [
@@ -64,6 +68,13 @@ class JobsSpider(scrapy.Spider):
                     PageMethod("wait_for_selector", "#search-job-list"),
                 ],
             },
+        )
+
+    def errback_job(self, failure):
+        logger.error(
+            "Skipping job page due to %s: %s",
+            failure.type.__name__,
+            failure.request.url,
         )
 
     def parse_job(self, response, title, department, location, date, url):
