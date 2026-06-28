@@ -33,7 +33,8 @@ def build_summary(
         )
 
     lines = [
-        f"<b>💼 Apple Jobs — {date}</b>",
+        f"<code>💼 Apple Jobs — {date}</code>",
+        "",
         f"📊 {len(items)} jobs posted today",
     ]
     if insight:
@@ -72,6 +73,6 @@ def build_summary(
         for location, count in unmapped.most_common():
             lines.append(f"  • {html.escape(location)} — {count}")
 
-    lines += ["", f"🔗 View all: {APPLE_JOBS_URL}"]
+    lines += ["", f"🔗 View jobs: {APPLE_JOBS_URL}"]
 
     return "\n".join(lines), list(unmapped.keys())
