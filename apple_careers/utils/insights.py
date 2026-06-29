@@ -5,7 +5,6 @@ from openai import AsyncOpenAI
 from apple_careers.utils.location_map import resolve_location
 
 logger = logging.getLogger(__name__)
-logger.setLevel(logging.INFO)
 
 _MODEL = "gpt-4o-mini"
 _MAX_TOKENS = 80

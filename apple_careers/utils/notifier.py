@@ -3,7 +3,6 @@ import logging
 from telegram import Bot, LinkPreviewOptions
 
 logger = logging.getLogger(__name__)
-logger.setLevel(logging.INFO)
 
 
 async def send_telegram_alerts(token: str, chat_ids: list[int], message: str) -> None:

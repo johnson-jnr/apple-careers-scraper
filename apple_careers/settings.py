@@ -7,6 +7,8 @@
 #     https://docs.scrapy.org/en/latest/topics/downloader-middleware.html
 #     https://docs.scrapy.org/en/latest/topics/spider-middleware.html
 
+import logging
+
 from environs import Env
 
 env = Env()
@@ -15,6 +17,8 @@ env.read_env()
 BOT_NAME = "apple_careers"
 
 LOG_LEVEL = "DEBUG" if env.bool("DEBUG", default=False) else "INFO"
+
+logging.getLogger("httpx").setLevel(logging.WARNING)
 
 SPIDER_MODULES = ["apple_careers.spiders"]
 NEWSPIDER_MODULE = "apple_careers.spiders"

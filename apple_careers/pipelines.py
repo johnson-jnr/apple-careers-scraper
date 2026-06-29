@@ -11,7 +11,6 @@ env = Env()
 env.read_env()
 
 logger = logging.getLogger(__name__)
-logger.setLevel(logging.INFO)
 
 
 class PostgresPipeline:
