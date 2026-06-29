@@ -38,17 +38,19 @@ class PostgresPipeline:
             openai_api_key=env("OPENAI_API_KEY", default=""),
         )
 
-    async def open_spider(self, spider) -> None:
+    async def open_spider(self) -> None:
         self.conn = await psycopg.AsyncConnection.connect(self.db_url, autocommit=True)
         await create_tables(self.conn)
-        logger.info("PostgresPipeline: connected and tables ready")
+        logger.info("Spider started — DB connected.")
 
     async def process_item(self, item, spider):
         await upsert_job(self.conn, dict(item))
         self.items.append(dict(item))
+        if len(self.items) % 10 == 0:
+            logger.info("Scraped %d jobs so far...", len(self.items))
         return item
 
-    async def close_spider(self, spider) -> None:
+    async def close_spider(self) -> None:
         try:
             if not self.items:
                 logger.info("No items scraped, skipping alert.")
@@ -75,4 +77,4 @@ class PostgresPipeline:
                         )
         finally:
             await self.conn.close()
-            logger.info("PostgresPipeline: connection closed")
+            logger.info("Spider finished — %d jobs scraped.", len(self.items))
