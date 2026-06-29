@@ -14,6 +14,8 @@ env.read_env()
 
 BOT_NAME = "apple_careers"
 
+LOG_LEVEL = "DEBUG" if env.bool("DEBUG", default=False) else "WARNING"
+
 SPIDER_MODULES = ["apple_careers.spiders"]
 NEWSPIDER_MODULE = "apple_careers.spiders"
 
@@ -26,14 +28,20 @@ ADDONS = {}
 ROBOTSTXT_OBEY = True
 
 # Concurrency and throttling settings
-CONCURRENT_REQUESTS = 16
-CONCURRENT_REQUESTS_PER_DOMAIN = 8
-DOWNLOAD_DELAY = 0.5
+CONCURRENT_REQUESTS = 8
+CONCURRENT_REQUESTS_PER_DOMAIN = 4
+DOWNLOAD_DELAY = 1
+
+AUTOTHROTTLE_ENABLED = True
+AUTOTHROTTLE_START_DELAY = 2
+AUTOTHROTTLE_MAX_DELAY = 30
+AUTOTHROTTLE_TARGET_CONCURRENCY = 1.0
 
 DOWNLOAD_HANDLERS = {
     "https": "scrapy_playwright.handler.ScrapyPlaywrightDownloadHandler",
     # "http": "scrapy_playwright.handler.ScrapyPlaywrightDownloadHandler",
 }
+
 
 # Block resources we don't need
 def _should_abort_request(request) -> bool:
@@ -78,23 +86,6 @@ ITEM_PIPELINES = {
     "apple_careers.pipelines.PostgresPipeline": 300,
 }
 
-POSTGRES_URL = env("POSTGRES_URL")
-TELEGRAM_BOT_TOKEN = env("TELEGRAM_BOT_TOKEN")
-TELEGRAM_ADMIN_CHAT_ID = env.int("TELEGRAM_ADMIN_CHAT_ID")
-OPENAI_API_KEY = env("OPENAI_API_KEY", default="")
-
-# Enable and configure the AutoThrottle extension (disabled by default)
-# See https://docs.scrapy.org/en/latest/topics/autothrottle.html
-# AUTOTHROTTLE_ENABLED = True
-# The initial download delay
-# AUTOTHROTTLE_START_DELAY = 5
-# The maximum download delay to be set in case of high latencies
-# AUTOTHROTTLE_MAX_DELAY = 60
-# The average number of requests Scrapy should be sending in parallel to
-# each remote server
-# AUTOTHROTTLE_TARGET_CONCURRENCY = 1.0
-# Enable showing throttling stats for every response received:
-# AUTOTHROTTLE_DEBUG = False
 
 # Enable and configure HTTP caching (disabled by default)
 # See https://docs.scrapy.org/en/latest/topics/downloader-middleware.html#httpcache-middleware-settings

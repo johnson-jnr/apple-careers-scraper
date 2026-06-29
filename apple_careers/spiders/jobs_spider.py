@@ -5,6 +5,7 @@ from scrapy_playwright.page import PageMethod
 from apple_careers.items import JobItem
 
 logger = logging.getLogger(__name__)
+logger.setLevel(logging.INFO)
 
 
 class JobsSpider(scrapy.Spider):

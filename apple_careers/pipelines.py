@@ -1,12 +1,17 @@
 import logging
 import psycopg
+from environs import Env
 
 from apple_careers.db import create_tables, get_subscribers, upsert_job
 from apple_careers.utils.insights import get_insight
 from apple_careers.utils.notifier import send_telegram_alerts
 from apple_careers.utils.summary import build_summary
 
+env = Env()
+env.read_env()
+
 logger = logging.getLogger(__name__)
+logger.setLevel(logging.INFO)
 
 
 class PostgresPipeline:
@@ -27,10 +32,10 @@ class PostgresPipeline:
     @classmethod
     def from_crawler(cls, crawler):
         return cls(
-            db_url=crawler.settings.get("POSTGRES_URL"),
-            telegram_token=crawler.settings.get("TELEGRAM_BOT_TOKEN"),
-            admin_chat_id=crawler.settings.get("TELEGRAM_ADMIN_CHAT_ID"),
-            openai_api_key=crawler.settings.get("OPENAI_API_KEY", ""),
+            db_url=env("POSTGRES_URL"),
+            telegram_token=env("TELEGRAM_BOT_TOKEN"),
+            admin_chat_id=env.int("TELEGRAM_ADMIN_CHAT_ID"),
+            openai_api_key=env("OPENAI_API_KEY", default=""),
         )
 
     async def open_spider(self, spider) -> None:
