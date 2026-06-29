@@ -29,6 +29,7 @@ async def post_shutdown(application: Application) -> None:
 
 def main() -> None:
     logging.basicConfig(level=logging.INFO)
+    logging.getLogger("httpx").setLevel(logging.WARNING)
 
     app = (
         Application.builder()

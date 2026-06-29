@@ -14,7 +14,7 @@ class JobsSpider(scrapy.Spider):
     custom_settings = {
         # "FEEDS": {f"output/json/jobs_{timestamp}.json": {"format": "json"}},
         "COOKIES_ENABLED": False,
-        "PLAYWRIGHT_DEFAULT_NAVIGATION_TIMEOUT": 90000,  # 90 seconds
+        "PLAYWRIGHT_DEFAULT_NAVIGATION_TIMEOUT": 60000,  # 60 seconds
     }
 
     async def start(self):
@@ -41,7 +41,6 @@ class JobsSpider(scrapy.Spider):
                         "playwright_page_methods": [
                             PageMethod("wait_for_selector", "#jobdetails-wrapper"),
                         ],
-                        "playwright_page_goto_kwargs": {"wait_until": "domcontentloaded"},
                     },
                     cb_kwargs={
                         "title": job.css("h3 a.link-inline::text").get("").strip(),
