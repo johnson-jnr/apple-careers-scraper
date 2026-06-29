@@ -43,7 +43,7 @@ class PostgresPipeline:
         await create_tables(self.conn)
         logger.info("Spider started — DB connected.")
 
-    async def process_item(self, item, spider):
+    async def process_item(self, item):
         await upsert_job(self.conn, dict(item))
         self.items.append(dict(item))
         if len(self.items) % 10 == 0:

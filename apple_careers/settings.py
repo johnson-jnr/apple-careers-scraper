@@ -14,7 +14,7 @@ env.read_env()
 
 BOT_NAME = "apple_careers"
 
-LOG_LEVEL = "DEBUG" if env.bool("DEBUG", default=False) else "WARNING"
+LOG_LEVEL = "DEBUG" if env.bool("DEBUG", default=False) else "INFO"
 
 SPIDER_MODULES = ["apple_careers.spiders"]
 NEWSPIDER_MODULE = "apple_careers.spiders"
