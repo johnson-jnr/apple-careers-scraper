@@ -18,3 +18,4 @@ wheels/
 output
 .vscode
 *.md
+!README.md
